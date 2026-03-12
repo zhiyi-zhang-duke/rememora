@@ -2,6 +2,8 @@
 
 Rememora is a mobile-first memorization app for passages such as Bible verses, quotes, and speeches. Users save passages, open the Recall Room, and move through a progressive hint ladder from blank recall to a full answer reveal.
 
+<img width="2670" height="1876" alt="remora-b95f2 web app_" src="https://github.com/user-attachments/assets/b271c55d-f740-4ae7-98d2-388e963daf99" />
+
 ## Current MVP
 
 - Combined auth screen with email/password and Google sign-in when Firebase is configured
