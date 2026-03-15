@@ -5,11 +5,13 @@ Rememora is a mobile-first memorization app for passages such as Bible verses, q
 ## Current MVP
 
 - Combined auth screen with email/password and Google sign-in when Firebase is configured
+- Google sign-in uses redirect automatically on mobile/PWA installs
 - Local demo mode with seeded passages for fast testing
 - Recall Room library with add, edit, and delete flows
 - Practice view with swipe gestures and explicit `Answer` reveal
 - Five stages: blank, word masks, first-letter masks, keywords, full text
 - Passage formatting preserved, including line breaks
+- Installable PWA shell with manifest, icons, and a basic service worker
 
 ## Stack
 
@@ -43,6 +45,8 @@ High-level steps:
 4. Copy [.env.example](./.env.example) to `.env.local` and fill in the Firebase web config
 5. Run `npm run dev` for local Firebase-backed testing
 
+If you are deploying on Firebase Hosting at `your-project-id.web.app`, set `VITE_FIREBASE_AUTH_DOMAIN` to that same `web.app` domain so redirect-based Google sign-in works correctly on mobile/PWA installs.
+
 ## Deploy
 
 Build and deploy to Firebase Hosting:
@@ -53,6 +57,14 @@ firebase deploy
 ```
 
 `firebase.json` is configured to serve the Vite build output from `dist` as a single-page app.
+
+## Icon regeneration
+
+If you replace the root `icon.png`, regenerate the PWA icon assets with:
+
+```bash
+npm run icons
+```
 
 ## Scripts
 

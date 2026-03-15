@@ -1,9 +1,11 @@
 import {
   createUserWithEmailAndPassword,
+  getRedirectResult,
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
 } from 'firebase/auth'
 import type { AppUser, AuthMode } from '../types'
@@ -42,6 +44,24 @@ export function subscribeToAuth(callback: (user: AppUser | null) => void) {
       provider: 'firebase',
     })
   })
+}
+
+export async function completeRedirectAuth() {
+  if (!hasFirebaseConfig()) {
+    return null
+  }
+
+  const { auth } = getRequiredFirebaseServices()
+  const result = await getRedirectResult(auth)
+  if (!result?.user?.email) {
+    return null
+  }
+
+  return {
+    id: result.user.uid,
+    email: result.user.email,
+    provider: 'firebase' as const,
+  }
 }
 
 export async function login(email: string, password: string) {
@@ -86,6 +106,12 @@ export async function loginWithGoogle() {
   const { auth } = getRequiredFirebaseServices()
   const provider = new GoogleAuthProvider()
   provider.setCustomParameters({ prompt: 'select_account' })
+
+  if (shouldUseRedirectForGoogleAuth()) {
+    await signInWithRedirect(auth, provider)
+    return null
+  }
+
   const credential = await signInWithPopup(auth, provider)
 
   if (!credential.user.email) {
@@ -97,6 +123,21 @@ export async function loginWithGoogle() {
     email: credential.user.email,
     provider: 'firebase' as const,
   }
+}
+
+function shouldUseRedirectForGoogleAuth() {
+  if (typeof window === 'undefined') {
+    return false
+  }
+
+  const displayModeStandalone =
+    window.matchMedia?.('(display-mode: standalone)').matches ?? false
+  const iosStandalone =
+    'standalone' in window.navigator &&
+    Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone)
+  const isMobileUserAgent = /Android|iPhone|iPad|iPod/i.test(window.navigator.userAgent)
+
+  return displayModeStandalone || iosStandalone || isMobileUserAgent
 }
 
 export async function logout() {
