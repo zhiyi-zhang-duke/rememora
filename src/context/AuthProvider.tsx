@@ -9,12 +9,33 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const authMode = authApi.getAuthMode()
 
   useEffect(() => {
-    const unsubscribe = authApi.subscribeToAuth((nextUser) => {
-      setUser(nextUser)
-      setReady(true)
-    })
+    let active = true
+    let unsubscribe: () => void = () => {}
 
-    return unsubscribe
+    async function initializeAuth() {
+      try {
+        const redirectUser = await authApi.completeRedirectAuth()
+        if (active && redirectUser) {
+          setUser(redirectUser)
+        }
+      } finally {
+        unsubscribe = authApi.subscribeToAuth((nextUser) => {
+          if (!active) {
+            return
+          }
+
+          setUser(nextUser)
+          setReady(true)
+        })
+      }
+    }
+
+    void initializeAuth()
+
+    return () => {
+      active = false
+      unsubscribe()
+    }
   }, [])
 
   return (
@@ -33,7 +54,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
         },
         loginWithGoogle: async () => {
           const nextUser = await authApi.loginWithGoogle()
-          setUser(nextUser)
+          if (nextUser) {
+            setUser(nextUser)
+          }
         },
         logout: async () => {
           await authApi.logout()
